@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAGA Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: linear-gradient(160deg, #0a0a0f 0%, #0f0f1f 100%); color: #e8e8f0; font-family: 'Space Mono', monospace; padding: 16px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        
+        h1 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 900; color: #e8ff47; margin-bottom: 8px; }
+        .intro { font-size: 11px; color: #cbd5e1; line-height: 1.6; margin-bottom: 20px; }
+        .timestamp { font-size: 9px; color: #64748b; margin-bottom: 12px; }
+        
+        .table { border-collapse: collapse; width: 100%; }
+        
+        thead { border-bottom: 1px solid rgba(255,255,255,0.07); }
+        th { text-align: left; padding: 12px; font-size: 10px; font-weight: 700; color: #e8ff47; text-transform: uppercase; letter-spacing: 0.1em; }
+        
+        tbody tr { border-bottom: 1px solid rgba(255,255,255,0.07); cursor: pointer; transition: background 0.2s; }
+        tbody tr:hover { background: rgba(232,255,71,0.03); }
+        
+        td { padding: 12px; font-size: 11px; color: #cbd5e1; }
+        .tracker-name { font-family: 'Syne', sans-serif; font-weight: 700; color: #e8ff47; }
+        .status { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; }
+        .status.active { background: rgba(57,255,143,0.15); color: #39ff8f; }
+        .status.watch { background: rgba(255,209,102,0.15); color: #ffd166; }
+        
+        .details { display: none; }
+        .details.open { display: table-row; }
+        
+        .details-content { padding: 16px; background: rgba(232,255,71,0.03); border: 1px solid rgba(232,255,71,0.1); border-radius: 6px; }
+        .detail-header { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 900; color: #e8ff47; margin-bottom: 10px; }
+        .detail-item { display: flex; gap: 12px; margin-bottom: 10px; font-size: 10px; }
+        .detail-label { color: #94a3b8; min-width: 110px; font-weight: 700; }
+        .detail-value { color: #cbd5e1; }
+        
+        .detail-action { display: flex; gap: 8px; margin-top: 12px; }
+        .btn { padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(232,255,71,0.3); background: transparent; color: #e8ff47; font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+        .btn:hover { background: rgba(232,255,71,0.1); border-color: #e8ff47; }
+        .btn-primary { background: #e8ff47; color: #000; border-color: #e8ff47; }
+        .btn-primary:hover { background: #e8ff47; opacity: 0.9; }
+        
+        .collapse-icon { color: #64748b; font-size: 12px; }
+        
+        .risk-section { margin-top: 24px; }
+        .risk-header { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 900; color: #ff4757; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.1em; }
+        .risk-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+        .risk-card { background: linear-gradient(135deg, #1a0a0a 0%, #2a0a0a 100%); border: 1px solid rgba(255,71,87,0.2); border-radius: 8px; padding: 14px; cursor: pointer; transition: all 0.2s; }
+        .risk-card:hover { border-color: rgba(255,71,87,0.4); background: linear-gradient(135deg, #220f0f 0%, #330f0f 100%); }
+        .risk-card.critical { border-color: rgba(255,71,87,0.5); }
+        
+        .risk-ticker { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 900; color: #ff4757; margin-bottom: 6px; }
+        .risk-label { font-size: 9px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; font-weight: 700; }
+        .risk-item { font-size: 10px; color: #cbd5e1; line-height: 1.4; margin-bottom: 6px; padding: 6px; background: rgba(255,71,87,0.05); border-left: 2px solid rgba(255,71,87,0.3); padding-left: 8px; }
+        .risk-danger { color: #ff4757; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MAGA MONITOR</h1>
+        <p class="intro">Track tickers MAGA mega-donors are buying + talking about. Click any tracker to expand details, then open the full interface.</p>
+        <p class="timestamp">Data as of: June 8, 2026 | Next update: Daily</p>
+        
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 5%;"></th>
+                    <th style="width: 25%;">Tracker</th>
+                    <th style="width: 40%;">Purpose</th>
+                    <th style="width: 15%;">Coverage</th>
+                    <th style="width: 15%;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- CONVERGENCE TRACKER -->
+                <tr onclick="toggleDetails('convergence')">
+                    <td><span class="collapse-icon">▼</span></td>
+                    <td><div class="tracker-name">Convergence Tracker</div></td>
+                    <td>Count overlaps across 16 donors/influencers. Higher convergence = higher conviction signal.</td>
+                    <td>16 investors<br>7 tickers tracked</td>
+                    <td><span class="status active">LIVE</span></td>
+                </tr>
+                <tr id="convergence-details" class="details">
+                    <td colspan="5">
+                        <div class="details-content">
+                            <div class="detail-header">Convergence Tracker • June 8, 2026</div>
+                            <div class="detail-item">
+                                <div class="detail-label">What It Shows</div>
+                                <div class="detail-value">Top convergence tickers: PLTR (3 overlaps), NVDA (3), SPCX (3), ORCL (2), TSLA (2), MSFT (2), BX (1). Grid of 16 influencer/donor cards with expandable bios.</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Highest Conviction</div>
+                                <div class="detail-value">PLTR: Karp (CEO) + Thiel (investor) + Pentagon contracts. SPCX: Musk (owner 42%) + media buzz + IPO Jun 12. NVDA: McCaul buys + Andreessen + Musk holdings.</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Data Sources</div>
+                                <div class="detail-value">SEC Form 278-T (Trump), PTR filings (Congress 15), 13F (investors), Truth Social mentions, government contracts.</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Last Refreshed</div>
+                                <div class="detail-value">Daily at 7:30 AM (automated via Claude API)</div>
+                            </div>
+                            <div class="detail-action">
+                                <a href="convergence-tracker.html" class="btn btn-primary">OPEN TRACKER →</a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- MEGA-DONOR SCORECARD -->
+                <tr onclick="toggleDetails('scorecard')">
+                    <td><span class="collapse-icon">▼</span></td>
+                    <td><div class="tracker-name">Mega-Donor Scorecard</div></td>
+                    <td>Deep-dive on 5 highest-conviction tickers. Conviction scores, P&D risk, donation amounts.</td>
+                    <td>5 tickers<br>7 mega-donors</td>
+                    <td><span class="status active">LIVE</span></td>
+                </tr>
+                <tr id="scorecard-details" class="details">
+                    <td colspan="5">
+                        <div class="details-content">
+                            <div class="detail-header">Mega-Donor Scorecard • June 8, 2026</div>
+                            <div class="detail-item">
+                                <div class="detail-label">Tracked Tickers</div>
+                                <div class="detail-value"><strong>SPCX:</strong> Elon Musk (owner 42%, $20M+ donated) | <strong>TSLA:</strong> Musk (CEO, $20M+) | <strong>PLTR:</strong> Karp (CEO, $1M+) | <strong>ORCL:</strong> Musk (buys Q1, Pentagon) | <strong>NVDA:</strong> McCaul (Congress buys), Andreessen</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">⚠️ CRITICAL SIGNAL</div>
+                                <div class="detail-value"><strong>SPCX IPO Jun 12:</strong> NO DAY ONE BUY. Overvalued 2-3x ($1.75T vs $780B fair value). Wait for 20-35% post-IPO dump. Target entry: $88-108. First lockup unlock: Jul/Aug 2026.</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Conviction Status</div>
+                                <div class="detail-value"><strong>PLTR:</strong> 🟢 BUY DIPS ($38B backlog, Pentagon AI confirmed) | <strong>ORCL:</strong> 🟢 MONITOR (Stargate AI, Pentagon) | <strong>NVDA:</strong> 🟡 WEAK SIGNAL (no mega-donor public buy yet)</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Next Catalysts</div>
+                                <div class="detail-value">Pentagon AI announcement (NDAA Jun 2026 deadline LIVE NOW) | NVDA McCaul semiconductor buy (CHECK DAILY — highest conviction Congress signal) | MU earnings Jun 24</div>
+                            </div>
+                            <div class="detail-action">
+                                <a href="mega-donor-scorecard.html" class="btn btn-primary">OPEN TRACKER →</a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- MASTER LIST -->
+                <tr onclick="toggleDetails('master')">
+                    <td><span class="collapse-icon">▼</span></td>
+                    <td><div class="tracker-name">Master List</div></td>
+                    <td>Complete investor database: 16 mega-donors + Congress. Holdings, donations, recent activity.</td>
+                    <td>16 investors<br>3 tiers</td>
+                    <td><span class="status watch">MONITORING</span></td>
+                </tr>
+                <tr id="master-details" class="details">
+                    <td colspan="5">
+                        <div class="details-content">
+                            <div class="detail-header">Master List • June 8, 2026</div>
+                            <div class="detail-item">
+                                <div class="detail-label">Tier 1 (Mega-Donors)</div>
+                                <div class="detail-value"><strong>Elon Musk</strong> ($20M+, SPCX/TSLA/ORCL/PLTR/MSFT/NVDA/INTC/MRVL/DELL/BRCM/AAPL/AMZN) | <strong>Alexander Karp</strong> ($1M+, PLTR CEO) | <strong>Steve Schwarzman</strong> ($5M+, BX CEO $1.3T AUM) | <strong>Greg Brockman</strong> ($25M, OpenAI co-founder) | <strong>Marc Andreessen</strong> ($3M+, a16z VC, NAVN 29.4%) | <strong>Miriam Adelson</strong> ($40M, LVS 50.7%) | <strong>Jeffrey Yass</strong> ($16M+, Susquehanna, TikTok 3.7%)</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Tier 2 (Influencers)</div>
+                                <div class="detail-value"><strong>Sam Altman</strong> ($5M+, OpenAI CEO) | <strong>Peter Thiel</strong> (confidential, PLTR investor) | <strong>David Sacks</strong> (Trump PAC, Craft Ventures)</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Tier 3 (Congress — 15 monitored)</div>
+                                <div class="detail-value"><strong>Tier 1 Daily:</strong> McCaul (R-TX, Semicond Chair — PRIORITY), Khanna (D-CA, selling semis 37-79%), Pelosi (D-CA, 87% win rate), Blumenthal, Shreve, Fields, Gottheimer | <strong>Tier 2 Daily:</strong> Tuberville (R-AL, Armed Services), Warner (D-VA, Intelligence), MTG (DOGE Chair), Turner (R-OH, Intel/Armed Svcs) | <strong>Tier 3 Weekly:</strong> Moolenaar, Sullivan, Green, Sessions</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">🚨 CRITICAL RULES</div>
+                                <div class="detail-value"><strong>Committee overlap + timing &lt;45 days = automatic HIGH SIGNAL.</strong> McCaul semiconductor buy = single highest-conviction signal in system (check EVERY daily analysis). Tuberville defense buys = HIGH SIGNAL if on Armed Services agenda.</div>
+                            </div>
+                            <div class="detail-action">
+                                <a href="master-list.html" class="btn btn-primary">OPEN TRACKER →</a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- PUMP & DUMP RISK ASSESSMENT -->
+        <div class="risk-section">
+            <div class="risk-header">⚠️ Pump & Dump Risk Assessment</div>
+            <div class="risk-cards">
+                
+                <!-- SPCX CRITICAL -->
+                <div class="risk-card critical">
+                    <div class="risk-ticker">SPCX — CRITICAL DANGER</div>
+                    <div class="risk-label">Risk Level: MAXIMUM (17/18)</div>
+                    <div class="risk-item"><span class="risk-danger">IPO Jun 12, 2026:</span> Overvalued 2-3x ($1.75T valuation vs $780B fair value)</div>
+                    <div class="risk-item"><span class="risk-danger">Float scarcity:</span> Only 3-4% tradable at IPO. Index fund forced buying = artificial scarcity spike.</div>
+                    <div class="risk-item"><span class="risk-danger">Insider lockup:</span> Musk controls 42% equity + 85% voting. First unlock: Jul/Aug 2026. Dump likely.</div>
+                    <div class="risk-item"><span class="risk-danger">Retail hype trap:</span> $250B oversubscribed demand. IPO allocated to institutions + insiders. Retail buys at peak.</div>
+                    <div class="risk-item"><span class="risk-danger">Zero visibility:</span> First earnings Sept 2026. Everything before = narrative only.</div>
+                    <div class="risk-item"><span class="risk-danger">Expected scenario:</span> +50% spike day 1 → -30-50% dump by Sep 2026 when lockup window opens.</div>
+                    <div class="risk-item"><strong style="color: #ffd166;">ACTION:</strong> DO NOT BUY DAY ONE. Wait for 20-35% post-IPO dump. Target entry: $88-108.</div>
+                </div>
+
+                <!-- TSLA -->
+                <div class="risk-card">
+                    <div class="risk-ticker">TSLA — MODERATE RISK</div>
+                    <div class="risk-label">Risk Level: MEDIUM (6/10)</div>
+                    <div class="risk-item">Musk concentration: 13% of float, 20.5% voting power. Can dump anytime.</div>
+                    <div class="risk-item">Capital split risk: SPCX IPO may cause Musk to liquidate TSLA to fund SpaceX margin calls.</div>
+                    <div class="risk-item">Regulatory risk: SEC scrutiny on insider trading patterns, potential enforcement.</div>
+                    <div class="risk-item">Valuation stretched: 50-60x earnings vs S&P 500 17x. Vulnerable to macro downturns.</div>
+                    <div class="risk-item"><strong style="color: #ffd166;">SIGNAL:</strong> 🟢 BUY DIPS but watch Musk cash needs closely. If SPCX pops then crashes, TSLA follows.</div>
+                </div>
+
+                <!-- PLTR -->
+                <div class="risk-card">
+                    <div class="risk-ticker">PLTR — LOW RISK</div>
+                    <div class="risk-label">Risk Level: LOW (2/10)</div>
+                    <div class="risk-item">Pentagon contracts: $38B backlog = durable, multi-year revenue visibility.</div>
+                    <div class="risk-item">Karp alignment: CEO + founder heavily invested. No lockup event risk.</div>
+                    <div class="risk-item">Secular tailwind: US-China tech competition + government AI modernization = structural demand.</div>
+                    <div class="risk-item">Downside protection: $38B backlog floors valuation at ~$20-25B market cap.</div>
+                    <div class="risk-item"><strong style="color: #39ff8f;">SIGNAL:</strong> 🟢 BUY DIPS — Lowest P&D risk in portfolio. Government support is real.</div>
+                </div>
+
+                <!-- NVDA -->
+                <div class="risk-card">
+                    <div class="risk-ticker">NVDA — MODERATE RISK</div>
+                    <div class="risk-label">Risk Level: MEDIUM (7/10)</div>
+                    <div class="risk-item">Valuation stretched: 50x forward P/E, 8x book. China export ban could crater demand 30%+.</div>
+                    <div class="risk-item">Competitive pressure: AMD + Intel ramping. SPCX/Stargate may use custom silicon vs NVDA.</div>
+                    <div class="risk-item">No mega-donor signal (yet): Unlike PLTR/SPCX/TSLA, no mega-donor public buy announced. Institutional only.</div>
+                    <div class="risk-item">McCaul wildcard: If McCaul buys semiconductors, signal fires. But trade hasn't happened yet (Jun 8).</div>
+                    <div class="risk-item"><span class="risk-danger">WATCH:</span> McCaul semiconductor buy would convert this to HIGH conviction. Check daily.</div>
+                    <div class="risk-item"><strong style="color: #ffd166;">SIGNAL:</strong> 🟡 WEAK — Wait for McCaul buy or Pentagon AI announcement to confirm.</div>
+                </div>
+
+                <!-- ORCL -->
+                <div class="risk-card">
+                    <div class="risk-ticker">ORCL — LOW-MODERATE RISK</div>
+                    <div class="risk-label">Risk Level: LOW-MEDIUM (3/10)</div>
+                    <div class="risk-item">Musk backing: Bought Q1 2026, Stargate partnership confirmed. Real government deal.</div>
+                    <div class="risk-item">Secular moat: Enterprise cloud ($150B+ TAM) + database monopoly = pricing power.</div>
+                    <div class="risk-item">Pentagon validation: ICE contracts visible, ITAR-compliant infrastructure.</div>
+                    <div class="risk-item">Safra Catz leadership: CEO is disciplined operator, not an insider dump risk.</div>
+                    <div class="risk-item"><strong style="color: #39ff8f;">SIGNAL:</strong> 🟢 MONITOR — Low P&D risk. Musk buying is confirmation. Hold positions.</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleDetails(id) {
+            const row = document.getElementById(id + '-details');
+            row.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
